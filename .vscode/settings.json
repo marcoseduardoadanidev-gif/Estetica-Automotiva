@@ -1,12 +1,7 @@
 {
-<<<<<<< HEAD
-    "java.jdt.ls.vmargs": "-XX:+UseParallelGC -XX:GCTimeRatio=4 -XX:AdaptiveSizePolicyWeight=90 -Dsun.zip.disableMemoryMapping=true -Xmx4G -Xms100m -Xlog:disable"
-}
-=======
     "java.project.sourcePaths": ["src"],
     "java.project.outputPath": "bin",
     "java.project.referencedLibraries": [
         "lib/**/*.jar"
     ]
 }
->>>>>>> bf8e2faf0bab06ef40f96c41baa5c3410aced3a5
