@@ -21,15 +21,15 @@ import { useSession } from "@/lib/aps/session";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
-  { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/admin/agendamentos", label: "Agendamentos", icon: CalendarDays },
-  { to: "/admin/clientes", label: "Clientes", icon: Users },
-  { to: "/admin/servicos", label: "Serviços", icon: Sparkles },
-  { to: "/admin/veiculos", label: "Veículos", icon: Car },
-  { to: "/admin/funcionarios", label: "Funcionários", icon: Wrench },
-  { to: "/admin/financeiro", label: "Financeiro", icon: Wallet },
-  { to: "/admin/relatorios", label: "Relatórios", icon: BarChart3 },
-  { to: "/admin/configuracoes", label: "Configurações", icon: Settings },
+  { to: "/admin", label: "Dashboard", icon: LayoutDashboard, adminOnly: false },
+  { to: "/admin/agendamentos", label: "Agendamentos", icon: CalendarDays, adminOnly: false },
+  { to: "/admin/clientes", label: "Clientes", icon: Users, adminOnly: false },
+  { to: "/admin/servicos", label: "Serviços", icon: Sparkles, adminOnly: false },
+  { to: "/admin/veiculos", label: "Veículos", icon: Car, adminOnly: false },
+  { to: "/admin/funcionarios", label: "Funcionários", icon: Wrench, adminOnly: false },
+  { to: "/admin/financeiro", label: "Financeiro", icon: Wallet, adminOnly: true },
+  { to: "/admin/relatorios", label: "Relatórios", icon: BarChart3, adminOnly: true },
+  { to: "/admin/configuracoes", label: "Configurações", icon: Settings, adminOnly: false },
 ] as const;
 
 export function AdminShell({ user, children }: { user: SessionUser; children: ReactNode }) {
@@ -48,7 +48,7 @@ export function AdminShell({ user, children }: { user: SessionUser; children: Re
           <span className="text-xs text-muted">{mode === "demo" ? "Demo" : "API"}</span>
         </div>
         <nav className="flex gap-2 overflow-x-auto px-3 pb-3 lg:block lg:space-y-1 lg:px-3 lg:pb-6">
-          {ITEMS.map((item) => {
+          {ITEMS.filter((item) => !item.adminOnly || user.role === "administrador").map((item) => {
             const Icon = item.icon;
             const on = active(item.to);
             return (
@@ -73,6 +73,9 @@ export function AdminShell({ user, children }: { user: SessionUser; children: Re
           <span className="inline-flex items-center gap-2 text-sm">
             <span className="grid size-8 place-items-center rounded-full bg-surface-2 text-xs font-semibold">{initials(user.nome)}</span>
             <span className="hidden sm:inline">{user.nome}</span>
+            <span className="hidden rounded-full bg-surface-2 px-2 py-0.5 text-[10px] uppercase tracking-wide text-muted sm:inline">
+              {user.role === "administrador" ? "Admin" : "Funcionário"}
+            </span>
           </span>
           <button type="button" className="rounded-lg p-2 text-muted hover:bg-surface hover:text-fg" onClick={logout} aria-label="Sair">
             <LogOut className="size-4" />

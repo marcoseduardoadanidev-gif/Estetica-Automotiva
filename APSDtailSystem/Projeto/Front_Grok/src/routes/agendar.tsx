@@ -111,7 +111,7 @@ function Agendar() {
         await api("POST", "/Cliente/sp/cadastrar", {
           nome, cpf, status: 1, fone, observacao: obs || null, email, clienteAvl: 6,
         });
-        const session = await login(email);
+        const session = await login(email, cpf);
         clienteId = session.codigo;
       } else if (obs) {
         const atual = await api<Cliente>("GET", `/Cliente/${user.codigo}`);

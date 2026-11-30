@@ -3,16 +3,18 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Banner, Btn, Card, Empty, Field, SelectInput, Spinner } from "@/components/aps/ui";
 import { api } from "@/lib/aps/api";
 import { brl, mapPagamentoView, payText, when } from "@/lib/aps/format";
-import { useApi } from "@/lib/aps/hooks";
+import { useApi, useGuard } from "@/lib/aps/hooks";
 import type { OrdemServico, Pagamento, PagamentoOs } from "@/lib/aps/types";
 
 export const Route = createFileRoute("/admin/financeiro")({ component: Financeiro });
 
 function Financeiro() {
-  const lista = useApi<PagamentoOs[]>("/PagamentoOs");
-  const view = useApi<unknown>("/PagamentoOs/view/detalhados");
-  const formas = useApi<Pagamento[]>("/Pagamento");
-  const ordens = useApi<OrdemServico[]>("/OrdemServico");
+  const guard = useGuard("administrador");
+  const allowed = Boolean(guard.user);
+  const lista = useApi<PagamentoOs[]>(allowed ? "/PagamentoOs" : null);
+  const view = useApi<unknown>(allowed ? "/PagamentoOs/view/detalhados" : null);
+  const formas = useApi<Pagamento[]>(allowed ? "/Pagamento" : null);
+  const ordens = useApi<OrdemServico[]>(allowed ? "/OrdemServico" : null);
   const [tab, setTab] = useState<"lista" | "view">("lista");
   const [error, setError] = useState("");
   const [os, setOs] = useState(0);
@@ -44,6 +46,7 @@ function Financeiro() {
     }
   }
 
+  if (!guard.ready || !guard.user) return <Spinner />;
   if (lista.loading && !lista.data) return <Spinner />;
 
   return (

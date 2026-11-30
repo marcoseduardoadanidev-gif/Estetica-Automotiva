@@ -3,6 +3,8 @@ import { CalendarDays, Sparkles, Users, Wallet } from "lucide-react";
 import { Card, Pill, Spinner } from "@/components/aps/ui";
 import { agendaText, brl, clock, osTone, sameDay } from "@/lib/aps/format";
 import { useApi } from "@/lib/aps/hooks";
+import { useSession } from "@/lib/aps/session";
+import { canSeeFinance } from "@/lib/aps/permissions";
 import type { Cliente, OrdemServico, PagamentoOs, ServicoOs } from "@/lib/aps/types";
 
 export const Route = createFileRoute("/admin/")({ component: Dashboard });
@@ -11,7 +13,9 @@ function Dashboard() {
   const ordens = useApi<OrdemServico[]>("/OrdemServico");
   const clientes = useApi<Cliente[]>("/Cliente");
   const servicosOs = useApi<ServicoOs[]>("/ServicosOs");
-  const pagamentos = useApi<PagamentoOs[]>("/PagamentoOs");
+  const { user } = useSession();
+  const verFinanceiro = canSeeFinance(user?.role);
+  const pagamentos = useApi<PagamentoOs[]>(verFinanceiro ? "/PagamentoOs" : null);
   const loading = ordens.loading && !ordens.data;
   const today = new Date();
   const doDia = (ordens.data ?? []).filter((os) => {
@@ -36,9 +40,9 @@ function Dashboard() {
   return (
     <div>
       <h1 className="text-2xl font-semibold">Dashboard</h1>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className={`mt-4 grid gap-3 sm:grid-cols-2 ${verFinanceiro ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}>
         <Kpi icon={CalendarDays} label="Agendamentos hoje" value={String(doDia.length)} />
-        <Kpi icon={Wallet} label="Faturamento hoje" value={brl(faturamento)} />
+        {verFinanceiro ? <Kpi icon={Wallet} label="Faturamento hoje" value={brl(faturamento)} /> : null}
         <Kpi icon={Users} label="Clientes ativos" value={String(ativos)} />
         <Kpi icon={Sparkles} label="Serviços realizados" value={String(feitos)} />
       </div>

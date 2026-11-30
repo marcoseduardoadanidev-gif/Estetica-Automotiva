@@ -8,7 +8,7 @@ export const Route = createFileRoute("/admin")({
 });
 
 function AdminLayout() {
-  const { user, ready } = useGuard("funcionario");
+  const { user, ready } = useGuard("staff");
   if (!ready || !user) {
     return (
       <div className="min-h-screen bg-bg">

@@ -13,10 +13,10 @@ export const Route = createFileRoute("/conta")({ component: Conta });
 function Conta() {
   const { user, ready } = useGuard("cliente");
   const cliente = useApi<Cliente>(user ? `/Cliente/${user.codigo}` : null);
-  const veiculos = useApi<Veiculo[]>("/Veiculo");
-  const ordens = useApi<OrdemServico[]>("/OrdemServico");
-  const itens = useApi<ServicoOs[]>("/ServicosOs");
-  const cats = useApi<CategoriaVeiculo[]>("/Categoria");
+  const veiculos = useApi<Veiculo[]>(user ? "/Veiculo" : null);
+  const ordens = useApi<OrdemServico[]>(user ? "/OrdemServico" : null);
+  const itens = useApi<ServicoOs[]>(user ? "/ServicosOs" : null);
+  const cats = useApi<CategoriaVeiculo[]>(user ? "/Categoria" : null);
   const [open, setOpen] = useState(false);
   const [edit, setEdit] = useState<Veiculo | null>(null);
   const [form, setForm] = useState({ placa: "", modelo: "", cor: "Preto", cat: 1 });
@@ -35,6 +35,10 @@ function Conta() {
     e.preventDefault();
     if (!user) return;
     setError("");
+    if (edit && !meus.some((v) => v.placa === edit.placa)) {
+      setError("Você só pode editar os seus próprios veículos.");
+      return;
+    }
     try {
       if (edit) {
         await api("PUT", `/Veiculo/${edit.placa}`, { ...edit, modelo: form.modelo, cor: form.cor, categoria: { codigo: form.cat }, cliente: { codigo: user.codigo } });
@@ -51,6 +55,10 @@ function Conta() {
 
   async function remove(placa: string) {
     setError("");
+    if (!meus.some((v) => v.placa === placa)) {
+      setError("Você só pode remover os seus próprios veículos.");
+      return;
+    }
     try {
       await api("DELETE", `/Veiculo/${placa}`);
     } catch (err) {

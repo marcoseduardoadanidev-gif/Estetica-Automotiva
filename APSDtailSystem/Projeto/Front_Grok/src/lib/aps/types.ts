@@ -18,7 +18,7 @@ export type Cliente = Pessoa & {
   categoriaCliente: CategoriaCliente | null;
 };
 
-export type Funcionario = Pessoa & { salario: number };
+export type Funcionario = Pessoa & { salario: number; cargo?: "FUNCIONARIO" | "ADMINISTRADOR" | string };
 
 export type Veiculo = {
   placa: string;
@@ -72,7 +72,7 @@ export type SessionUser = {
   codigo: number;
   nome: string;
   email: string;
-  role: "cliente" | "funcionario";
+  role: "cliente" | "funcionario" | "administrador";
 };
 
 export type OsView = {

@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { api, getApiBase } from "@/lib/aps/api";
 import { subscribe } from "@/lib/aps/bus";
 import { useSession } from "@/lib/aps/session";
+import type { SessionUser } from "@/lib/aps/types";
 
 export function useTick() {
   const [n, setN] = useState(0);
@@ -50,7 +51,16 @@ export function useApi<T>(path: string | null) {
   return { data, error, loading };
 }
 
-export function useGuard(role: "cliente" | "funcionario") {
+export type GuardRole = "cliente" | "funcionario" | "administrador" | "staff";
+
+function matchesRole(userRole: SessionUser["role"] | undefined, required: GuardRole) {
+  if (!userRole) return false;
+  if (required === "staff") return userRole === "funcionario" || userRole === "administrador";
+  if (required === "funcionario") return userRole === "funcionario" || userRole === "administrador";
+  return userRole === required;
+}
+
+export function useGuard(role: GuardRole) {
   const { user, ready } = useSession();
   const navigate = useNavigate();
   useEffect(() => {
@@ -59,7 +69,12 @@ export function useGuard(role: "cliente" | "funcionario") {
       navigate({ to: "/entrar" });
       return;
     }
-    if (user.role !== role) navigate({ to: role === "funcionario" ? "/inicio" : "/admin" });
+    if (!matchesRole(user.role, role)) {
+      // cliente -> area do cliente; staff sem permissao de admin -> painel; demais -> inicio
+      if (user.role === "cliente") navigate({ to: "/inicio" });
+      else if (role === "administrador") navigate({ to: "/admin" });
+      else navigate({ to: user.role === "funcionario" || user.role === "administrador" ? "/admin" : "/inicio" });
+    }
   }, [ready, user, role, navigate]);
-  return { user: user?.role === role ? user : null, ready };
+  return { user: matchesRole(user?.role, role) ? user : null, ready };
 }

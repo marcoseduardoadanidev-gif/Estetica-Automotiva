@@ -10,27 +10,27 @@ export const Route = createFileRoute("/entrar")({ component: Entrar });
 function Entrar() {
   const { login } = useSession();
   const navigate = useNavigate();
-  const [email, setEmail] = useState("fernanda.oliveira@gmail.com");
-  const [senha, setSenha] = useState("apsdetail");
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
   const [show, setShow] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [pending, setPending] = useState(false);
 
-  async function submit(nextEmail = email) {
+  async function submit() {
     setError("");
     setInfo("");
-    if (senha.trim().length < 4) {
-      setError("Use uma senha com pelo menos 4 caracteres.");
+    if (!senha.trim()) {
+      setError("Informe a senha (seu CPF).");
       return;
     }
     setPending(true);
     try {
-      const user = await login(nextEmail);
+      const user = await login(email, senha);
       const next = sessionStorage.getItem("aps.next");
       sessionStorage.removeItem("aps.next");
       if (next === "/agendar" && user.role === "cliente") navigate({ to: "/agendar" });
-      else navigate({ to: user.role === "funcionario" ? "/admin" : "/inicio" });
+      else navigate({ to: user.role === "funcionario" || user.role === "administrador" ? "/admin" : "/inicio" });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível entrar");
     } finally {
@@ -46,7 +46,7 @@ function Entrar() {
         </Link>
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
           <h1 className="text-3xl font-semibold">Bem-vindo de volta!</h1>
-          <p className="mt-2 text-sm text-muted">Faça login para acessar sua conta. A API identifica a pessoa pelo e-mail cadastrado.</p>
+          <p className="mt-2 text-sm text-muted">Faça login para acessar sua conta. Entre com o e-mail cadastrado. Sua senha é o seu CPF.</p>
           <form
             className="mt-8 space-y-4"
             onSubmit={(e) => {
@@ -57,14 +57,14 @@ function Entrar() {
             <Field label="E-mail">
               <TextInput type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="seu@email.com" autoComplete="username" />
             </Field>
-            <Field label="Senha">
+            <Field label="Senha (CPF)">
               <div className="relative">
-                <TextInput type={show ? "text" : "password"} required value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" className="pr-11" />
+                <TextInput type={show ? "text" : "password"} required value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" placeholder="000.000.000-00" className="pr-11" />
                 <button type="button" className="absolute top-1/2 right-3 -translate-y-1/2 text-muted" aria-label={show ? "Ocultar senha" : "Mostrar senha"} onClick={() => setShow((v) => !v)}>
                   {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
               </div>
-              <button type="button" className="mt-2 text-xs text-accent" onClick={() => setInfo("O Spring não guarda senha. Qualquer senha com 4+ caracteres libera o e-mail cadastrado.")}>
+              <button type="button" className="mt-2 text-xs text-accent" onClick={() => setInfo("Sua senha é o seu CPF, com ou sem pontos e traço.")}>
                 Esqueci minha senha
               </button>
             </Field>
@@ -76,14 +76,6 @@ function Entrar() {
           <div className="mt-3 grid grid-cols-2 gap-3">
             <Btn variant="ghost" type="button" onClick={() => setInfo("Login social não existe no backend Spring.")}>Google</Btn>
             <Btn variant="ghost" type="button" onClick={() => setInfo("Login social não existe no backend Spring.")}>Apple</Btn>
-          </div>
-          <div className="mt-6 grid gap-2">
-            <Btn variant="soft" type="button" onClick={() => { setEmail("fernanda.oliveira@gmail.com"); setSenha("apsdetail"); void submit("fernanda.oliveira@gmail.com"); }}>
-              Entrar como Fernanda (cliente)
-            </Btn>
-            <Btn variant="soft" type="button" onClick={() => { setEmail("carlos.silva@apsdetail.com"); setSenha("apsdetail"); void submit("carlos.silva@apsdetail.com"); }}>
-              Entrar como Carlos (equipe)
-            </Btn>
           </div>
           <p className="mt-6 text-center text-sm text-muted">
             Não tem uma conta? <Link to="/cadastro" className="text-accent">Cadastre-se</Link>

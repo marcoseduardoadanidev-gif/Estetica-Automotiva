@@ -23,7 +23,7 @@ type PessoaRow = {
 };
 type CatCli = { codigo: number; descricao: string };
 type CatVei = { codigo: number; classificacao: string };
-type FuncRow = { funcionarioId: number; salario: number };
+type FuncRow = { funcionarioId: number; salario: number; cargo: "FUNCIONARIO" | "ADMINISTRADOR" };
 type CliRow = { clienteId: number; observacao: string | null; clienteAvl: number };
 type ItemRow = { codigo: number; nomeItem: string };
 type PagRow = { codigo: number; tipo: string };
@@ -112,12 +112,16 @@ function seed(): Db {
       (classificacao, i) => ({ codigo: i + 1, classificacao }),
     ),
     funcionarios: [
-      [3500, 1],
-      [2800, 2],
-      [2500, 3],
-      [3200, 4],
-      [2200, 5],
-    ].map(([salario, funcionarioId]) => ({ salario, funcionarioId })),
+      [3500, 1, "FUNCIONARIO"],
+      [2800, 2, "ADMINISTRADOR"],
+      [2500, 3, "FUNCIONARIO"],
+      [3200, 4, "FUNCIONARIO"],
+      [2200, 5, "FUNCIONARIO"],
+    ].map(([salario, funcionarioId, cargo]) => ({
+      salario: salario as number,
+      funcionarioId: funcionarioId as number,
+      cargo: cargo as "FUNCIONARIO" | "ADMINISTRADOR",
+    })),
     clientes: [
       ["Prefere atendimento pela manhã", 6, 1],
       ["Cliente desde a inauguração", 7, 3],
@@ -352,7 +356,7 @@ function funcJson(db: Db, id: number): Funcionario | null {
   const f = db.funcionarios.find((x) => x.funcionarioId === id);
   const p = pessoaJson(db, id);
   if (!f || !p) return null;
-  return { ...p, salario: f.salario };
+  return { ...p, salario: f.salario, cargo: f.cargo ?? "FUNCIONARIO" };
 }
 
 function veiculoJson(db: Db, placa: string): Veiculo | null {
@@ -632,7 +636,9 @@ function route(db: Db, m: string, url: string, body: unknown, touch: () => void)
       db.pessoas.push({ codigo, nome, cpf, fone, email, status: num(b.status, 1) || 1 });
     } else if (!db.pessoas.some((p) => p.codigo === codigo)) fail("Pessoa não cadastrada");
     if (db.funcionarios.some((f) => f.funcionarioId === codigo)) fail("Funcionário já cadastrado");
-    db.funcionarios.push({ funcionarioId: codigo, salario });
+    const cargoRaw = str(b.cargo || "FUNCIONARIO").toUpperCase();
+    const cargo = cargoRaw === "ADMINISTRADOR" ? "ADMINISTRADOR" : "FUNCIONARIO";
+    db.funcionarios.push({ funcionarioId: codigo, salario, cargo });
     touch();
     return funcJson(db, codigo);
   }

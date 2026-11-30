@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Banner, Btn, Card, Field, Modal, SelectInput, Spinner, TextInput } from "@/components/aps/ui";
+import { Banner, Btn, Card, Field, Modal, Pill, SelectInput, Spinner, TextInput } from "@/components/aps/ui";
 import { api } from "@/lib/aps/api";
 import { useApi } from "@/lib/aps/hooks";
 import type { CategoriaCliente, Cliente } from "@/lib/aps/types";
@@ -43,12 +43,15 @@ function ClientesPage() {
     }
   }
 
-  async function remove(id: number) {
+  // O banco não deixa excluir cliente com histórico, então alternamos ativo (1) / inativo (2).
+  async function alternarStatus(c: Cliente) {
     setError("");
+    const inativando = c.status === 1;
+    if (inativando && !window.confirm(`Inativar ${c.nome}? O cliente não conseguirá mais entrar no sistema.`)) return;
     try {
-      await api("DELETE", `/Cliente/${id}`);
+      await api("PUT", `/Cliente/${c.codigo}`, { ...c, status: inativando ? 2 : 1 });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Falha ao excluir");
+      setError(err instanceof Error ? err.message : "Falha ao alterar o status");
     }
   }
 
@@ -63,18 +66,19 @@ function ClientesPage() {
       {error || clientes.error ? <div className="mt-3"><Banner tone="danger">{error || clientes.error}</Banner></div> : null}
       <Card className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[760px] text-left text-sm">
-          <thead className="text-muted"><tr><th className="px-4 py-3">Nome</th><th>CPF</th><th>Telefone</th><th>E-mail</th><th>Categoria</th><th></th></tr></thead>
+          <thead className="text-muted"><tr><th className="px-4 py-3">Nome</th><th>CPF</th><th>Telefone</th><th>E-mail</th><th>Categoria</th><th>Status</th><th></th></tr></thead>
           <tbody>
             {(clientes.data ?? []).map((c) => (
-              <tr key={c.codigo} className="border-t border-line">
+              <tr key={c.codigo} className={`border-t border-line ${c.status === 1 ? "" : "opacity-60"}`}>
                 <td className="px-4 py-3">{c.nome}</td>
                 <td>{c.cpf}</td>
                 <td>{c.fone}</td>
                 <td>{c.email}</td>
                 <td>{c.categoriaCliente?.descricao}</td>
+                <td><Pill tone={c.status === 1 ? "ok" : "muted"}>{c.status === 1 ? "Ativo" : "Inativo"}</Pill></td>
                 <td className="space-x-3 pr-4 text-right">
                   <button type="button" className="text-accent" onClick={() => startEdit(c)}>Editar</button>
-                  <button type="button" className="text-danger" onClick={() => void remove(c.codigo)}>Excluir</button>
+                  <button type="button" className={c.status === 1 ? "text-danger" : "text-ok"} onClick={() => void alternarStatus(c)}>{c.status === 1 ? "Inativar" : "Reativar"}</button>
                 </td>
               </tr>
             ))}
