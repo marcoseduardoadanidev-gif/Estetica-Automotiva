@@ -1,0 +1,14 @@
+{
+  "command": "dev",
+  "root": "C:/Users/User/Documents/Repositorio Git/APS Details SpringV2/APSDtailSystem/Projeto",
+  "configFile": null,
+  "mode": "development",
+  "pid": 15068,
+  "startTime": "win32:639315955970466110",
+  "urls": {
+    "local": [
+      "http://127.0.0.1:5173/"
+    ],
+    "network": []
+  }
+}
